@@ -37,7 +37,7 @@ export default function SOSButton() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm"
+              className="absolute inset-0 bg-slate-900/80"
             />
 
             {/* Modal Content */}
@@ -79,17 +79,17 @@ export default function SOSButton() {
                   <span className="text-xl font-bold text-slate-900">112</span>
                 </a>
 
-                <a href="tel:08000333333" className="flex items-center justify-between w-full bg-white border border-slate-200 p-4 rounded-xl shadow-sm hover:border-purple-500 hover:shadow-md transition group">
+                <a href="tel:08000333333" className="flex items-center justify-between w-full bg-white border border-slate-200 p-4 rounded-xl shadow-sm hover:border-brand-500 hover:shadow-md transition group">
                   <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-purple-50 rounded-full flex items-center justify-center group-hover:bg-purple-100 transition">
-                      <Shield className="w-5 h-5 text-purple-600" />
+                    <div className="w-10 h-10 bg-brand-50 rounded-full flex items-center justify-center group-hover:bg-brand-100 transition">
+                      <Shield className="w-5 h-5 text-brand-600" />
                     </div>
                     <div className="text-left">
                       <h3 className="font-bold text-slate-800">Domestic Violence</h3>
                       <p className="text-xs text-slate-500">Lagos DSVRT Team</p>
                     </div>
                   </div>
-                  <span className="text-sm font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-full">Call Now</span>
+                  <span className="text-sm font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-full">Call Now</span>
                 </a>
 
                 <button 

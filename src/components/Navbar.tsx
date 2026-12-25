@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
-import { BrainCircuit, Menu, X, LayoutDashboard } from 'lucide-react';
+import { Menu, X, LayoutDashboard } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -13,21 +13,18 @@ export default function Navbar() {
   // User-facing links
   const userLinks = [
     { name: 'Home', path: '/' },
-    { name: 'Report Incident', path: '/report' },
-    { name: 'AI Companion', path: '/chat' },
+    { name: 'Report', path: '/report' },
+    { name: 'Companion', path: '/chat' },
   ];
 
   return (
-    <nav className="sticky top-0 z-[50] w-full bg-white/90 backdrop-blur-xl border-b border-slate-200/60 shadow-sm transition-all h-20">
+    <nav className="sticky top-0 z-[50] w-full bg-white border-b border-slate-200 h-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
         <div className="flex justify-between h-full items-center">
           
           {/* LOGO */}
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="relative flex items-center justify-center w-9 h-9 bg-brand-600 rounded-lg shadow-md group-hover:bg-brand-700 transition">
-              <BrainCircuit className="text-white w-5 h-5" />
-            </div>
-            <span className="text-lg font-black tracking-tight text-slate-900">SafeMind</span>
+            <span className="text-2xl font-extrabold tracking-tight text-brand-900">SafeMind</span>
           </Link>
 
           {/* DESKTOP NAV */}
@@ -59,7 +56,7 @@ export default function Navbar() {
                 }`}
             >
                 <LayoutDashboard className="w-4 h-4" />
-                Agency Portal
+                Agency view
             </Link>
           </div>
 
@@ -71,6 +68,8 @@ export default function Navbar() {
 
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMobileMenuOpen}
               className="md:hidden p-2 rounded-lg bg-slate-100 text-slate-600"
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -89,6 +88,9 @@ export default function Navbar() {
             className="md:hidden border-b border-slate-200 bg-white overflow-hidden absolute w-full left-0 top-20 shadow-xl"
           >
             <div className="px-4 py-6 space-y-3">
+              <div className="px-4 sm:hidden">
+                <ConnectButton showBalance={false} />
+              </div>
               {userLinks.map((link) => (
                 <Link
                   key={link.path}
@@ -104,7 +106,7 @@ export default function Navbar() {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block px-4 py-3 rounded-lg text-base font-bold bg-slate-800 text-white"
               >
-                  Agency Portal
+                  Agency view
               </Link>
             </div>
           </motion.div>
