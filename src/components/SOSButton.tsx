@@ -1,24 +1,26 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { PhoneCall, X, AlertOctagon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function SOSButton() {
   const [isOpen, setIsOpen] = useState(false);
+  const onChat = useLocation().pathname === '/chat';
 
   return (
     <>
       {/* Floating Button (Visible on ALL Pages) */}
-      <div className="fixed bottom-6 right-6 z-[100]">
+      <div className={`fixed right-4 md:right-6 z-[100] ${onChat ? 'bottom-28' : 'bottom-6'}`}>
         <button
           onClick={() => setIsOpen(true)}
-          className="group flex items-center gap-3 bg-emergency-600 hover:bg-emergency-500 text-white pl-4 pr-6 py-4 rounded-full shadow-2xl transition-all hover:scale-105 active:scale-95 border-4 border-white ring-4 ring-emergency-600/30 cursor-pointer"
+          className="group flex items-center gap-3 bg-emergency-600 hover:bg-emergency-500 text-white p-3 md:pl-4 md:pr-6 md:py-4 rounded-full shadow-2xl transition-all hover:scale-105 active:scale-95 border-4 border-white ring-4 ring-emergency-600/30 cursor-pointer"
         >
           <div className="relative">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75"></span>
             <PhoneCall className="relative h-6 w-6" />
           </div>
-          <div className="text-left leading-tight">
+          <div className="sr-only md:not-sr-only text-left leading-tight">
             <span className="block font-black tracking-wider text-sm">SOS HELP</span>
             <span className="block text-[10px] opacity-90 font-medium">No Wallet Needed</span>
           </div>
@@ -46,7 +48,6 @@ export default function SOSButton() {
               className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden"
             >
               <div className="bg-emergency-600 p-6 text-white text-center relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
                 
                 <button 
                   onClick={() => setIsOpen(false)}

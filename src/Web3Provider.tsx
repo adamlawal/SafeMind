@@ -6,7 +6,8 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 
 const config = getDefaultConfig({
   appName: 'SafeMind Hackathon',
-  projectId: 'YOUR_PROJECT_ID', // Generate one at cloud.walletconnect.com if needed, or leave random for localhost
+  // Free from https://cloud.reown.com. Browser-extension wallets work without a real one.
+  projectId: import.meta.env.VITE_WALLETCONNECT_PROJECT_ID || 'local-development',
   chains: [mainnet, polygon, optimism, arbitrum, base],
 });
 
