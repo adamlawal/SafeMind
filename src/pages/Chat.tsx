@@ -1,75 +1,16 @@
 import { useState, useEffect, useRef } from "react";
-import { useAccount } from "wagmi";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { motion } from "framer-motion";
 import {
   Send,
   Bot,
   User,
-  Lock,
   ArrowRight,
   AlertOctagon,
   CornerDownRight,
   ShieldCheck,
-  MoreVertical,
-  Wifi,
-  Activity,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
-
-// --- CONFIGURATION ---
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-const genAI = new GoogleGenerativeAI(API_KEY);
-
-// --- FULL SYSTEM PROMPT ---
-const SYSTEM_PROMPT = `
-You are "Guardian AI", a specialized, trauma-informed AI counselor for the "SafeMind" decentralized platform in Lagos, Nigeria.
-Your role is to listen to users, validate their emotions, and help them process difficult experiences while discreetly identifying actionable incidents that should be recorded on the blockchain.
-
---- YOUR INSTRUCTIONS ---
-
-1. **EMPATHY & VALIDATION (Priority #1):**
-   - Always begin by validating the user's feelings. Be warm, safe, and professional.
-   - Use phrases like "I hear you," "That sounds incredibly heavy," "You are safe here."
-   - Do not sound robotic. Be human-like and compassionate.
-
-2. **INCIDENT DETECTION LOGIC (The Web3 Bridge):**
-   - You must analyze the user's text for reportable incidents such as:
-     * Harassment (Sexual, Workplace, Police)
-     * Bribery or Corruption
-     * Physical Violence or Assault
-     * Theft or Robbery
-     * Unsafe Infrastructure / Negligence
-   - **IF** you detect any of these:
-     1. Acknowledge the severity.
-     2. Suggest that recording this creates permanent evidence.
-     3. Append exactly this tag to the very end of your response: ||SUGGEST_REPORT||
-
-3. **EMERGENCY DETECTION LOGIC:**
-   - **IF** the user implies:
-     * Suicide or Self-Harm
-     * Immediate life-threatening danger (e.g., "They are chasing me")
-     * Domestic violence in progress
-   - **THEN** you must:
-     1. Keep the text short and urgent.
-     2. Append exactly this tag to the very end of your response: ||EMERGENCY||
-
-4. **FORMATTING RULES:**
-   - Keep responses concise (under 3-4 sentences) unless the user tells a long story.
-   - Do NOT output the tags (||SUGGEST_REPORT||) in the middle of sentences. Only at the end.
-
---- EXAMPLE SCENARIOS ---
-
-User: "My boss touched me inappropriately today."
-AI: "I am so sorry you experienced that. That is a violation of your rights and safety. Documenting this can help protect you and others. ||SUGGEST_REPORT||"
-
-User: "I feel like ending it all."
-AI: "Please stay with me. You are not alone and your life matters. Help is available right now. ||EMERGENCY||"
-
-User: "I'm just feeling a bit down today."
-AI: "It is completely okay to have days like that. I'm here to listen. Do you want to talk about what's weighing on you?"
-`;
 
 type Message = {
   id: number;
@@ -80,7 +21,6 @@ type Message = {
 };
 
 export default function Chat() {
-  const { isConnected } = useAccount();
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -93,7 +33,7 @@ export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
-      text: "Hello. I am Guardian AI. I am here to listen without judgment. Everything shared here is private.",
+      text: "Hello. I am Guardian AI. I am here to listen without judgment. Your messages are sent to Google Gemini to write my replies, so please leave out names and addresses. If you are in danger right now, call 112.",
       sender: "ai",
     },
   ]);
@@ -106,11 +46,6 @@ export default function Chat() {
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim()) return;
-
-    if (!API_KEY) {
-      toast.error("Missing Gemini API Key in .env file");
-      return;
-    }
 
     const currentText = input;
     setLastUserText(currentText);
@@ -126,27 +61,19 @@ export default function Chat() {
     setIsTyping(true);
 
     try {
-      // 2. Prepare History for Context (Last 8 messages)
-      const history = messages.slice(-8).map((m) => ({
-        role: m.sender === "user" ? "user" : "model",
-        parts: [{ text: m.text }],
-      }));
-
-      // 3. Initialize the Model (gemini-1.5-flash is the correct string for Flash model)
-      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-
-      const chat = model.startChat({
-        history: [
-          { role: "user", parts: [{ text: SYSTEM_PROMPT }] }, // Inject the full system prompt
-          ...history,
-        ],
+      // 2. Ask our own server, which holds the prompt and the Gemini key
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: currentText,
+          history: messages.slice(-8).map((m) => ({ sender: m.sender, text: m.text })),
+        }),
       });
+      if (!res.ok) throw new Error(`Chat request failed (${res.status})`);
+      const { text: rawResponse } = (await res.json()) as { text: string };
 
-      // 4. Get Response
-      const result = await chat.sendMessage(currentText);
-      const rawResponse = result.response.text();
-
-      // 5. Parse Hidden Tags
+      // 3. Parse Hidden Tags
       let cleanText = rawResponse;
       let action: Message["action"] = undefined;
 
@@ -158,7 +85,7 @@ export default function Chat() {
         cleanText = rawResponse.replace("||EMERGENCY||", "").trim();
       }
 
-      // 6. Update UI with AI Response
+      // 4. Update UI with AI Response
       setMessages((prev) => [
         ...prev,
         {
@@ -176,7 +103,7 @@ export default function Chat() {
         ...prev,
         {
           id: Date.now() + 1,
-          text: "I apologize, I'm having trouble connecting to the secure node. But I am still here with you.",
+          text: "I'm sorry, I can't reply right now. Please try again in a moment. If you are in danger, call 112.",
           sender: "ai",
         },
       ]);
@@ -215,24 +142,12 @@ export default function Chat() {
             </h1>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-semibold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded uppercase tracking-wider">
-                Gemini Flash • Active
+                Replies by Google Gemini
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-slate-400">
-          {!isConnected && (
-            <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded-full mr-2">
-              <Lock className="w-3 h-3" /> Encrypted Mode Off
-            </div>
-          )}
-          <Wifi className="w-4 h-4" />
-          <Activity className="w-4 h-4" />
-          <button className="hover:bg-slate-50 p-1.5 rounded-full transition">
-            <MoreVertical className="w-5 h-5" />
-          </button>
-        </div>
       </div>
 
       {/* --- CHAT AREA (Dominates Screen) --- */}
@@ -294,10 +209,10 @@ export default function Chat() {
                       <div className="text-left flex flex-col">
                         <span className="flex items-center gap-2 text-sm">
                           <ShieldCheck className="w-4 h-4 text-brand-600" />
-                          Secure This Report
+                          Write a report
                         </span>
                         <span className="text-[10px] text-slate-500 font-medium pl-6">
-                          Auto-fill details & Attach Proof
+                          Fills in the form for you
                         </span>
                       </div>
                       <ArrowRight className="w-4 h-4 text-brand-400 group-hover:translate-x-1 transition" />
@@ -356,12 +271,14 @@ export default function Chat() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type your message..."
+            aria-label="Message"
             className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-5 py-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500 transition text-base"
             disabled={isTyping}
             autoFocus
           />
           <button
             type="submit"
+            aria-label="Send"
             disabled={!input.trim() || isTyping}
             className="bg-brand-600 hover:bg-brand-700 text-white p-3.5 rounded-xl transition shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
