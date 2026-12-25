@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Shield,  Activity, ArrowRight, Zap, Globe, Server } from 'lucide-react';
+import { Shield, Activity, ArrowRight } from 'lucide-react';
 
 export default function Landing() {
   return (
@@ -13,27 +13,6 @@ export default function Landing() {
       <div className="absolute top-20 right-0 w-96 h-96 bg-brand-200/40 rounded-full blur-[100px] -z-10" />
       {/* Glowing Orb Left */}
       <div className="absolute top-40 left-0 w-72 h-72 bg-purple-200/30 rounded-full blur-[80px] -z-10" />
-
-      {/* --- 1. LIVE SYSTEM TICKER --- */}
-      <div className="bg-slate-900 text-white text-[10px] md:text-xs font-medium py-2.5 overflow-hidden border-b border-slate-800">
-        <div className="flex items-center justify-center gap-6 md:gap-12 opacity-90">
-          <span className="flex items-center gap-2 text-green-400">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-            </span>
-            System Operational
-          </span>
-          <span className="hidden sm:flex items-center gap-2">
-            <Shield className="w-3 h-3 text-brand-400" /> 
-            14 Reports Secured on Blockchain Today
-          </span>
-          <span className="flex items-center gap-2">
-            <Activity className="w-3 h-3 text-brand-400" /> 
-            Live Nodes: Lagos, Abuja, Port Harcourt
-          </span>
-        </div>
-      </div>
 
       {/* --- 2. HERO SECTION --- */}
       <section className="pt-16 pb-20 md:pt-24 md:pb-32 px-4 max-w-7xl mx-auto text-center relative z-10">
@@ -57,8 +36,7 @@ export default function Landing() {
           
           {/* Subheadline */}
           <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
-            The first decentralized platform for anonymous reporting and mental wellness. 
-            We use <span className="font-semibold text-slate-900">Ethereum</span> to ensure your story is immutable, uncensorable, and heard.
+            Talk it through with an AI companion, then turn what happened into a record signed by your own wallet and kept on your own device.
           </p>
           
           {/* CTAs */}
@@ -68,26 +46,17 @@ export default function Landing() {
               className="w-full sm:w-auto bg-slate-900 text-white px-8 py-4 rounded-2xl text-lg font-bold shadow-xl hover:shadow-2xl hover:bg-slate-800 transition transform hover:-translate-y-1 flex items-center justify-center gap-3 group"
             >
               <Shield className="w-5 h-5 text-brand-400 group-hover:scale-110 transition" />
-              Start Anonymous Report
+              Start a report
             </Link>
             <Link 
               to="/dashboard" 
               className="w-full sm:w-auto bg-white text-slate-700 border border-slate-200 px-8 py-4 rounded-2xl text-lg font-bold hover:bg-slate-50 transition flex items-center justify-center gap-2 group"
             >
               <Activity className="w-5 h-5 text-slate-400 group-hover:text-brand-500 transition" />
-              View Public Data
+              See the agency view
             </Link>
           </div>
 
-          {/* Tech Stack / Trust */}
-          <div className="mt-16 pt-8 border-t border-brand-100/50 flex flex-col items-center">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6">Secured By Decentralized Tech</p>
-            <div className="flex flex-wrap justify-center gap-8 md:gap-16 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
-               <div className="flex items-center gap-2 font-bold text-slate-700 text-lg"><Globe className="w-5 h-5"/> Ethereum</div>
-               <div className="flex items-center gap-2 font-bold text-slate-700 text-lg"><Server className="w-5 h-5"/> IPFS Storage</div>
-               <div className="flex items-center gap-2 font-bold text-slate-700 text-lg"><Zap className="w-5 h-5"/> WalletConnect</div>
-            </div>
-          </div>
         </motion.div>
       </section>
 
@@ -96,7 +65,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900">How SafeMind Protects You</h2>
-            <p className="text-slate-500 mt-3 text-lg">Advanced cryptography, simple human experience.</p>
+            <p className="text-slate-500 mt-3 text-lg">Your words stay in your hands.</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 relative">
@@ -113,7 +82,7 @@ export default function Landing() {
               </div>
               <h3 className="text-xl font-bold text-slate-900 mb-3">Connect Wallet</h3>
               <p className="text-slate-500 leading-relaxed">
-                No email. No phone number. Your wallet address is your only identity. This guarantees <strong className="text-brand-600">100% anonymity</strong> from the start.
+                No email and no phone number. Your <strong className="text-brand-600">wallet address</strong> is the only identity on the record. Use a fresh wallet if yours can be linked to you.
               </p>
             </motion.div>
 
@@ -125,9 +94,9 @@ export default function Landing() {
               <div className="w-14 h-14 bg-purple-50 rounded-2xl flex items-center justify-center mb-6 text-2xl font-bold text-purple-600 border border-purple-100 mx-auto md:mx-0">
                 2
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Submit & Sign</h3>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Write and sign</h3>
               <p className="text-slate-500 leading-relaxed">
-                Fill the secure form. Your wallet <strong className="text-purple-600">cryptographically signs</strong> the data, anchoring an immutable proof on-chain.
+                Describe what happened. Your wallet <strong className="text-purple-600">signs</strong> the text and a fingerprint of your evidence, so later changes can be detected.
               </p>
             </motion.div>
 
@@ -139,9 +108,9 @@ export default function Landing() {
               <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 text-2xl font-bold text-blue-600 border border-blue-100 mx-auto md:mx-0">
                 3
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Verified Impact</h3>
+              <h3 className="text-xl font-bold text-slate-900 mb-3">Keep the record</h3>
               <p className="text-slate-500 leading-relaxed">
-                Agencies receive verified reports. Our AI updates the <strong className="text-blue-600">Public Heatmap</strong>, helping NGOs deploy resources instantly.
+                The signed file <strong className="text-blue-600">downloads to your device</strong>. Share it with a lawyer, an NGO or the police when you are ready.
               </p>
             </motion.div>
           </div>
@@ -160,11 +129,11 @@ export default function Landing() {
               Build a Safer Lagos.
             </h2>
             <p className="text-slate-300 text-lg mb-10 max-w-xl mx-auto">
-              Whether you are a victim, an observer, or an NGO, your participation creates the data we need for policy change.
+              Whether you are a victim, an observer, or an NGO, a clear record made early is easier to act on later.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/report" className="bg-brand-500 text-white px-8 py-4 rounded-2xl font-bold hover:bg-brand-400 transition shadow-lg shadow-brand-500/25">
-                Report Incident Now
+                Report an incident
               </Link>
               <a href="mailto:partners@safemind.ng" className="text-white px-8 py-4 rounded-2xl font-bold border border-slate-700 hover:bg-slate-800 transition flex items-center justify-center gap-2">
                 For Government & NGOs <ArrowRight className="w-4 h-4"/>
