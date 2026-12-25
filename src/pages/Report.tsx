@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAccount, useSignMessage } from 'wagmi';
 import { motion } from 'framer-motion';
-import { MapPin, ShieldCheck, Loader2, CheckCircle, Lock, Upload, X, FileText, Crosshair, Sparkles } from 'lucide-react';
+import { MapPin, ShieldCheck, Loader2, CheckCircle, Lock, Upload, X, FileText, Crosshair, Sparkles, Hand, Banknote, ShieldAlert, HeartPulse, TriangleAlert, PencilLine } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { useLocation } from 'react-router-dom'; // Import useLocation
 
@@ -53,19 +53,18 @@ export default function ReportPage() {
             description: location.state.prefilledDescription
         }));
         toast.success("Incident details auto-filled from Guardian AI", {
-            icon: '🤖',
             duration: 4000
         });
     }
   }, [location.state]);
 
   const categories = [
-    { id: 'Harassment', label: 'Harassment', icon: '✋' },
-    { id: 'Corruption', label: 'Corruption', icon: '💰' },
-    { id: 'Violence', label: 'Physical Violence', icon: '👊' },
-    { id: 'MentalHealth', label: 'Mental Distress', icon: '🧠' },
-    { id: 'Infrastructure', label: 'Unsafe Area', icon: '🚧' },
-    { id: 'Other', label: 'Other', icon: '📝' },
+    { id: 'Harassment', label: 'Harassment', icon: Hand },
+    { id: 'Corruption', label: 'Corruption', icon: Banknote },
+    { id: 'Violence', label: 'Physical Violence', icon: ShieldAlert },
+    { id: 'MentalHealth', label: 'Mental Distress', icon: HeartPulse },
+    { id: 'Infrastructure', label: 'Unsafe Area', icon: TriangleAlert },
+    { id: 'Other', label: 'Other', icon: PencilLine },
   ];
 
   // ... (Keep existing Geolocation logic) ...
@@ -204,7 +203,7 @@ export default function ReportPage() {
         
         {/* Category */}
         <section>
-          <label className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wider">Select Category</label>
+          <label className="block text-sm font-bold text-slate-700 mb-3">Select Category</label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {categories.map((cat) => (
               <button
@@ -217,8 +216,8 @@ export default function ReportPage() {
                     : 'border-slate-100 bg-white shadow-sm hover:border-brand-200 text-slate-600 hover:bg-slate-50'
                 }`}
               >
-                <span className="text-2xl mb-1">{cat.icon}</span>
-                <span className="text-xs font-bold uppercase tracking-wide">{cat.label}</span>
+                <cat.icon className="mb-1 h-6 w-6" aria-hidden />
+                <span className="font-bold">{cat.label}</span>
               </button>
             ))}
           </div>
