@@ -5,6 +5,26 @@ import { MapPin, ShieldCheck, Loader2, CheckCircle, Lock, Upload, X, FileText, C
 import toast, { Toaster } from 'react-hot-toast';
 import { useLocation } from 'react-router-dom'; // Import useLocation
 
+type SignedRecord = {
+  report: { createdAt: string };
+  message: string;
+  signature: string;
+};
+
+const sha256 = async (file: File) => {
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+};
+
+const downloadRecord = (record: SignedRecord) => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `safemind-report-${record.report.createdAt.slice(0, 19).replace(/:/g, "-")}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+};
+
 export default function ReportPage() {
   const { isConnected, address } = useAccount();
   const { signMessageAsync } = useSignMessage();
@@ -16,6 +36,7 @@ export default function ReportPage() {
   const [loading, setLoading] = useState(false);
   const [locLoading, setLocLoading] = useState(false);
   const [step, setStep] = useState(1);
+  const [record, setRecord] = useState<SignedRecord | null>(null);
 
   const [formData, setFormData] = useState({
     category: '',
@@ -72,7 +93,7 @@ export default function ReportPage() {
                 setFormData(prev => ({ ...prev, location: `GPS: ${coordString}` }));
                 toast.success("GPS Coordinates Captured", { id: toastId });
             }
-        } catch (error) {
+        } catch {
             setFormData(prev => ({ ...prev, location: `GPS: ${coordString}` }));
             toast.success("GPS Captured (Offline Mode)", { id: toastId });
         } finally {
@@ -105,36 +126,31 @@ export default function ReportPage() {
     }
 
     setLoading(true);
-    const toastId = toast.loading("Encrypting & Anchoring...");
+    const toastId = toast.loading("Preparing your record...");
 
     try {
-      const messageToSign = `
-SAFEMIND IMMUTABLE REPORT
--------------------------
-Category: ${formData.category}
-Location: ${formData.location || 'Anonymous'}
-Timestamp: ${new Date().toISOString()}
-Reporter: ${address}
+      const { file } = formData;
+      const evidence = file ? { name: file.name, size: file.size, sha256: await sha256(file) } : null;
+      const report = {
+        category: formData.category,
+        location: formData.location || "Not given",
+        description: formData.description,
+        evidence,
+        reporter: address,
+        createdAt: new Date().toISOString(),
+      };
+      const message = `SAFEMIND INCIDENT REPORT\n${JSON.stringify(report, null, 2)}\n\nI certify this report is true.`;
 
-DESCRIPTION:
-${formData.description}
-
-EVIDENCE ATTACHED:
-File: ${formData.file ? formData.file.name : 'None'}
-
-I certify this report is true.
-Proof Hash: ${Math.random().toString(36).substring(7)}
-      `;
-
-      await signMessageAsync({ message: messageToSign });
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      toast.dismiss(toastId);
-      toast.success("Success! Report anchored on-chain.");
+      toast.loading("Waiting for your signature...", { id: toastId });
+      const signature = await signMessageAsync({ message });
+      const saved = { report, message, signature };
+      setRecord(saved);
+      downloadRecord(saved);
+      toast.success("Report signed and downloaded", { id: toastId });
       setStep(2);
     } catch (error) {
-      toast.dismiss(toastId);
-      toast.error("User rejected signature.");
+      console.error(error);
+      toast.error("The report was not signed. Nothing was saved.", { id: toastId });
     } finally {
       setLoading(false);
     }
@@ -151,17 +167,18 @@ Proof Hash: ${Math.random().toString(36).substring(7)}
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-10 h-10 text-green-600" />
           </div>
-          <h2 className="text-3xl font-bold text-slate-900 mb-4">Report Secured.</h2>
-          <p className="text-slate-500 mb-8 max-w-lg mx-auto">
-            Your report is now immutable evidence.
+          <h2 className="text-3xl font-bold text-slate-900 mb-4">Report signed</h2>
+          <p className="text-slate-600 mb-8 max-w-lg mx-auto">
+            Your signed record was downloaded to this device. SafeMind has not stored it or sent it to
+            anyone, so keep the file and your original evidence somewhere safe.
           </p>
           <div className="bg-slate-50 p-4 rounded-xl mb-8 text-left font-mono text-xs md:text-sm text-slate-600 border border-slate-200 break-all">
-            <p className="mb-2 text-[10px] text-slate-400 uppercase tracking-widest font-bold">Transaction Hash</p>
-            0x71c8...92a1 • Verified
+            <p className="mb-2 text-[10px] text-slate-500 uppercase tracking-widest font-bold">Your signature</p>
+            {record?.signature}
           </div>
-          <div className="flex justify-center gap-4">
-            <button onClick={() => window.location.href = '/dashboard'} className="bg-brand-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-brand-700 transition cursor-pointer">
-              View Dashboard
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            <button onClick={() => record && downloadRecord(record)} className="bg-brand-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-brand-700 transition cursor-pointer">
+              Download again
             </button>
             <button onClick={() => { setStep(1); setFormData({ category: '', description: '', location: '', file: null }); }} className="text-slate-500 font-medium px-8 py-3 hover:text-slate-800 cursor-pointer">
               File Another
@@ -177,9 +194,9 @@ Proof Hash: ${Math.random().toString(36).substring(7)}
       <Toaster position="top-center" />
       
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900">Secure Incident Report</h1>
+        <h1 className="text-3xl font-bold text-slate-900">Incident report</h1>
         <p className="text-slate-500 mt-2 flex items-center gap-2 text-sm">
-          <Lock className="w-4 h-4 text-brand-500" /> End-to-End Encrypted • Anonymous • Free
+          <Lock className="w-4 h-4 text-brand-500" /> Signed by your wallet and saved only on your device
         </p>
       </div>
 
@@ -219,6 +236,7 @@ Proof Hash: ${Math.random().toString(36).substring(7)}
                 <input 
                   type="text" 
                   placeholder="e.g. Yaba Bus Stop"
+                  aria-label="Location"
                   className="w-full pl-12 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition text-slate-700 font-medium"
                   value={formData.location}
                   onChange={e => setFormData({...formData, location: e.target.value})}
@@ -227,8 +245,9 @@ Proof Hash: ${Math.random().toString(36).substring(7)}
               <button
                 type="button"
                 onClick={handleAutoDetectLocation}
+                aria-label="Detect my location"
                 disabled={locLoading}
-                className="bg-slate-900 text-white px-4 rounded-xl flex items-center gap-2 hover:bg-slate-800 transition disabled:opacity-70 cursor-pointer min-w-[140px] justify-center"
+                className="bg-slate-900 text-white px-4 rounded-xl flex items-center gap-2 hover:bg-slate-800 transition disabled:opacity-70 cursor-pointer md:min-w-[140px] justify-center"
               >
                 {locLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Crosshair className="w-5 h-5" />}
                 <span className="hidden md:inline text-sm font-bold">{locLoading ? 'Locating...' : 'Auto-Detect'}</span>
@@ -250,6 +269,7 @@ Proof Hash: ${Math.random().toString(36).substring(7)}
             <textarea 
               rows={5}
               placeholder="Describe the incident..."
+              aria-label="Incident description"
               className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition resize-none text-slate-700"
               value={formData.description}
               onChange={e => setFormData({...formData, description: e.target.value})}
@@ -273,7 +293,7 @@ Proof Hash: ${Math.random().toString(36).substring(7)}
                 <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:bg-brand-100 transition">
                   <Upload className="w-6 h-6 text-slate-400 group-hover:text-brand-600" />
                 </div>
-                <p className="text-sm font-medium text-slate-600">Upload Image / Video</p>
+                <p className="text-sm font-medium text-slate-600">Choose an image or video</p>
               </div>
             ) : (
               <div className="flex items-center justify-between p-4 bg-brand-50 border border-brand-200 rounded-xl">
@@ -302,7 +322,7 @@ Proof Hash: ${Math.random().toString(36).substring(7)}
             className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-4 rounded-2xl text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-3 group cursor-pointer"
           >
             {loading ? <Loader2 className="animate-spin" /> : <ShieldCheck className="group-hover:scale-110 transition" />}
-            {isConnected ? 'Cryptographically Sign & Submit' : 'Connect Wallet to Submit'}
+            {isConnected ? 'Sign and download report' : 'Connect a wallet to sign'}
           </button>
         </div>
       </form>
